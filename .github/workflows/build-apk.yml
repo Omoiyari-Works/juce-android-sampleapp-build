@@ -30,7 +30,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-37 build-tools;37.0.0 ndk;29.0.14206865 cmake;3.22.1'
+          # compileSdk 37 のプラットフォームとbuild-toolsは、ライセンス承認済みならAGPがビルド時に自動取得する
+          packages: 'platform-tools ndk;29.0.14206865 cmake;3.22.1'
 
       - name: Apply JUCE diagnostic patch (optional)
         if: ${{ inputs.apply_diag_patch }}
