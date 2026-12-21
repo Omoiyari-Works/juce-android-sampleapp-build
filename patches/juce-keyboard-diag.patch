@@ -1,0 +1,55 @@
+diff --git a/modules/juce_gui_basics/native/juce_Windowing_android.cpp b/modules/juce_gui_basics/native/juce_Windowing_android.cpp
+index 3399860..e9b8c3d 100644
+--- a/modules/juce_gui_basics/native/juce_Windowing_android.cpp
++++ b/modules/juce_gui_basics/native/juce_Windowing_android.cpp
+@@ -1470,6 +1470,7 @@ public:
+         const LocalRef decorView { env->CallObjectMethod (window, AndroidWindow.getDecorView) };
+         const auto listener = CreateJavaInterface (new ViewWindowInsetsListener,
+                                                    "android/view/View$OnApplyWindowInsetsListener");
++        Logger::writeToLog ("[JuceDiag] AndroidComponentPeer ctor: set decorView insets listener, peer=" + String::toHexString ((pointer_sized_int) this));
+         env->CallVoidMethod (decorView,
+                              AndroidView.setOnApplyWindowInsetsListener,
+                              listener.get());
+@@ -1487,6 +1488,7 @@ public:
+         const LocalRef window { env->CallObjectMethod (activity, AndroidActivity.getWindow) };
+         const LocalRef decorView { env->CallObjectMethod (window, AndroidWindow.getDecorView) };
+ 
++        Logger::writeToLog ("[JuceDiag] AndroidComponentPeer dtor: clear decorView insets listener, peer=" + String::toHexString ((pointer_sized_int) this));
+         env->CallVoidMethod (decorView, AndroidView.setOnApplyWindowInsetsListener, (jobject) nullptr);
+ 
+         env->CallVoidMethod (view, ComponentPeerView.clear);
+@@ -2455,6 +2457,14 @@ private:
+                                      LocalRef<jobject>,
+                                      LocalRef<jobject> insets) const
+         {
++            if (AndroidWindowInsetsType.ime != nullptr && AndroidWindowInsets30.getInsets != nullptr)
++            {
++                const auto imeMask = env->CallStaticIntMethod (AndroidWindowInsetsType, AndroidWindowInsetsType.ime);
++                const LocalRef<jobject> imeInsets { env->CallObjectMethod (insets, AndroidWindowInsets30.getInsets, imeMask) };
++                Logger::writeToLog ("[JuceDiag] ViewWindowInsetsListener::onApplyWindowInsets fired, argument imeBottom(px)="
++                                    + String (androidInsetsToBorderSize (imeInsets, 1.0).getBottom()));
++            }
++
+             forceDisplayUpdate();
+ 
+             if (const auto fieldId = AndroidWindowInsets30.CONSUMED)
+@@ -2991,6 +3001,19 @@ void Displays::findDisplays (const Desktop& desktop)
+         JuceInsets::tie (d) = getInsetsFromAndroidWindowInsets (insetsNative, visibility, d.scale).tie();
+     }
+ 
++    if (insetsNative != nullptr && AndroidWindowInsetsType.ime != nullptr && AndroidWindowInsets30.getInsets != nullptr)
++    {
++        const auto imeMask = env->CallStaticIntMethod (AndroidWindowInsetsType, AndroidWindowInsetsType.ime);
++        const LocalRef<jobject> imeInsets { env->CallObjectMethod (insetsNative, AndroidWindowInsets30.getInsets, imeMask) };
++        Logger::writeToLog ("[JuceDiag] findDisplays: decorView rootInsets imeBottom(logical)="
++                            + String (androidInsetsToBorderSize (imeInsets, d.scale).getBottom())
++                            + " -> keyboardInsetsBottom=" + String (d.keyboardInsets.getBottom()));
++    }
++    else
++    {
++        Logger::writeToLog ("[JuceDiag] findDisplays: decorView rootInsets unavailable (null or API<30)");
++    }
++
+     static const auto sdkVersion = getAndroidSDKVersion();
+ 
+     if (sdkVersion >= 30)
