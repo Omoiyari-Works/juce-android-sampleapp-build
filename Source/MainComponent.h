@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ScreenLogger.h"
 #include "TemporaryWindow.h"
 #include <juce_events/juce_events.h>
 #include <juce_gui_basics/juce_gui_basics.h>
@@ -25,6 +26,7 @@ class MainComponent : public juce::Component, private juce::Timer {
     void refreshDisplays();
     void copyLog();
     void log(const juce::String& message);
+    void appendToLogView(const juce::String& message);
     juce::String describeDisplayState() const;
 
     juce::Label instructionLabel;
@@ -36,6 +38,7 @@ class MainComponent : public juce::Component, private juce::Timer {
     juce::TextEditor logView;
 
     std::unique_ptr<TemporaryWindow> temporaryWindow;
+    ScreenLogger screenLogger;
     juce::String lastState;
 
     static constexpr int kPollIntervalMs = 100;

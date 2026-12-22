@@ -39,6 +39,7 @@ target_sources(${BINARY_NAME} PRIVATE
     "../../Source/Main.cpp"
     "../../Source/MainComponent.cpp"
     "../../Source/MainComponent.h"
+    "../../Source/ScreenLogger.h"
     "../../Source/TemporaryWindow.h"
     "../../Source/JucePushNotificationStub.cpp"
     "../../Source/JucePushNotificationStub.h"

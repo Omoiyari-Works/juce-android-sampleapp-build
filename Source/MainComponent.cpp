@@ -7,7 +7,8 @@ juce::String toString(const juce::BorderSize<int>& b) {
 }
 }  // namespace
 
-MainComponent::MainComponent() {
+MainComponent::MainComponent()
+    : screenLogger([this](const juce::String& message) { appendToLogView(message); }) {
     instructionLabel.setText(
         "1. Tap the text box (keyboard shows). Note keyboardInsets in the log.\n"
         "2. Close the keyboard.\n"
@@ -46,12 +47,16 @@ MainComponent::MainComponent() {
     logView.setFont(juce::Font(juce::FontOptions(11.0f)));
     addAndMakeVisible(logView);
 
+    // 以降のjuce::Logger::writeToLog()（JUCE内部のログを含む）を画面にも出す
+    juce::Logger::setCurrentLogger(&screenLogger);
+
     startTimer(kPollIntervalMs);
     log("started");
 }
 
 MainComponent::~MainComponent() {
     stopTimer();
+    juce::Logger::setCurrentLogger(nullptr);
 }
 
 void MainComponent::paint(juce::Graphics& g) {
@@ -133,8 +138,11 @@ void MainComponent::copyLog() {
 }
 
 void MainComponent::log(const juce::String& message) {
-    const auto line = juce::Time::getCurrentTime().toString(false, true, true, true) + " " + message;
     juce::Logger::writeToLog("[Repro] " + message);
+}
+
+void MainComponent::appendToLogView(const juce::String& message) {
+    const auto line = juce::Time::getCurrentTime().toString(false, true, true, true) + " " + message;
     logView.moveCaretToEnd();
     logView.insertTextAtCaret(line + "\n");
 }
