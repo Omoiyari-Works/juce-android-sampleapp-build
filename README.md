@@ -16,7 +16,9 @@ JUCEは `AndroidComponentPeer` の生成時に Activity の `decorView` へ `OnA
 3. 「Open & close a temporary window」を押す（別ウィンドウを1.5秒表示して閉じる）。
 4. もう一度テキストボックスをタップしてキーボードを出す。
 5. `keyboardInsets` が `B0` のままなら再現。
-6. 「Refresh Displays (JUCE internal API)」を押すと `keyboardInsets` が正しい値になる（更新が止まっているだけと分かる）。
+6. 「Refresh Displays in 5 s (JUCE internal API)」を押し、その後テキストボックスをタップしてキーボードを開いたまま5秒待つ。
+   `Displays::refresh()` が実行され、`keyboardInsets` が正しい値になれば、更新が止まっていただけと分かる。
+   （ボタンを押すとテキストボックスがフォーカスを失いキーボードが閉じるため、押してからキーボードを出す必要がある）
 
 「Copy log」でログをクリップボードにコピーできる。同じログは logcat（タグ `JUCE`、接頭辞 `[Repro]`）にも出る。
 

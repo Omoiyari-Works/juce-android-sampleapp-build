@@ -12,8 +12,8 @@ MainComponent::MainComponent() {
         "1. Tap the text box (keyboard shows). Note keyboardInsets in the log.\n"
         "2. Close the keyboard.\n"
         "3. Tap 'Open & close a temporary window'.\n"
-        "4. Tap the text box again.\n"
-        "If keyboardInsets stays B0 in step 4, the bug is reproduced.",
+        "4. Tap the text box again. If keyboardInsets stays B0, the bug is reproduced.\n"
+        "5. Tap 'Refresh Displays in 5 s', then tap the text box and wait with the keyboard open.",
         juce::dontSendNotification);
     instructionLabel.setFont(juce::Font(juce::FontOptions(13.0f)));
     instructionLabel.setMinimumHorizontalScale(1.0f);
@@ -27,7 +27,7 @@ MainComponent::MainComponent() {
     temporaryWindowButton.onClick = [this]() { openAndCloseTemporaryWindow(); };
     addAndMakeVisible(temporaryWindowButton);
 
-    refreshButton.setButtonText("Refresh Displays (JUCE internal API)");
+    refreshButton.setButtonText("Refresh Displays in 5 s (JUCE internal API)");
     refreshButton.onClick = [this]() { refreshDisplays(); };
     addAndMakeVisible(refreshButton);
 
@@ -111,12 +111,20 @@ void MainComponent::openAndCloseTemporaryWindow() {
 }
 
 void MainComponent::refreshDisplays() {
-    // Displays::refresh() はJUCEの内部API(@internal)。getDisplays()はconst参照しか返さないためconstを外す。
-    auto& displays = const_cast<juce::Displays&>(juce::Desktop::getInstance().getDisplays());
-    const auto before = describeDisplayState();
-    displays.refresh();
-    log("refresh: before " + before);
-    log("refresh: after  " + describeDisplayState());
+    // ボタンを押した時点でテキストボックスがフォーカスを失いキーボードが閉じてしまうため、
+    // 押した後にテキストボックスをタップしてキーボードを出す時間を取ってから実行する。
+    log("refresh: scheduled in " + juce::String(kRefreshDelayMs / 1000) + " s. Tap the text box now and keep the keyboard open");
+    juce::Component::SafePointer<MainComponent> safeThis(this);
+    juce::Timer::callAfterDelay(kRefreshDelayMs, [safeThis]() {
+        if (safeThis == nullptr)
+            return;
+        // Displays::refresh() はJUCEの内部API(@internal)。getDisplays()はconst参照しか返さないためconstを外す。
+        auto& displays = const_cast<juce::Displays&>(juce::Desktop::getInstance().getDisplays());
+        const auto before = safeThis->describeDisplayState();
+        displays.refresh();
+        safeThis->log("refresh: before " + before);
+        safeThis->log("refresh: after  " + safeThis->describeDisplayState());
+    });
 }
 
 void MainComponent::copyLog() {

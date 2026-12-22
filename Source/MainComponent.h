@@ -40,6 +40,7 @@ class MainComponent : public juce::Component, private juce::Timer {
 
     static constexpr int kPollIntervalMs = 100;
     static constexpr int kTemporaryWindowMs = 1500;
+    static constexpr int kRefreshDelayMs = 5000;
     static constexpr int kMargin = 8;
     static constexpr int kRowHeight = 48;
 
